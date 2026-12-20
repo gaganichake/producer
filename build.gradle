@@ -13,6 +13,7 @@ repositories {
 }
 
 configurations {
+    mockitoAgent // Mockito as a -javaagent for the tests (see the test block)
     avroTool
 }
 
@@ -33,6 +34,7 @@ dependencies {
     implementation 'com.networknt:json-schema-validator:1.5.1'
     // Test dependencies
     testImplementation 'org.springframework.boot:spring-boot-starter-test' // JUnit 5, Mockito, AssertJ, Hamcrest
+    mockitoAgent('org.mockito:mockito-core') { transitive = false } // Version managed by Spring Boot
     testImplementation 'io.rest-assured:rest-assured' // Version managed by Spring Boot
     testImplementation 'io.rest-assured:json-schema-validator'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -40,6 +42,9 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    // Load Mockito as a Java agent instead of letting it attach itself at runtime. Self-attaching is deprecated
+    // since JDK 21 and fails where the JVM attach mechanism is unavailable.
+    jvmArgs "-javaagent:${configurations.mockitoAgent.asPath}"
 }
 
 tasks.withType(JavaCompile).configureEach {
